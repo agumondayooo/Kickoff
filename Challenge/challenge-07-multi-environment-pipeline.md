@@ -105,10 +105,10 @@ jobs:
     environment: ${{ needs.determine-environment.outputs.environment }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ needs.determine-environment.outputs.environment == 'production' && secrets.PRODUCTION_ROLE_ARN || secrets.STAGING_ROLE_ARN }}
           aws-region: ap-northeast-1
@@ -200,6 +200,10 @@ feature/xxx ブランチ → develop へマージ → staging環境で動作確�
 - 実務では「イメージタグは `latest` のまま中身だけ更新した」ケースなどで使われる
 - 今回のように厳密にタグを指定してデプロイする場合は、
   タスク定義自体を新しいイメージタグで更新してから `update-service` する方法も学んでおくとよい（発展）
+- 📌 課題④でECSサービスのデプロイ戦略を `BLUE_GREEN` にしている場合、
+  この `update-service` がそのままBlue/Greenデプロイのトリガーになる。
+  prod環境だけ `BLUE_GREEN`、staging環境は `ROLLING`（コスト重視）といった
+  環境ごとの使い分けも実務ではよく行われる
 
 ---
 

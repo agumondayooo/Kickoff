@@ -119,10 +119,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::【アカウントID】:role/【ロール名】
           aws-region: ap-northeast-1
@@ -172,6 +172,23 @@ jobs:
 | OIDC（一時認証情報） | リクエストごとに短時間だけ有効な認証情報が発行される。漏洩しても影響が限定的 |
 
 実務では「長期的な認証情報をどこにも置かない」という設計が強く推奨されています。
+
+**Actionのバージョン指定について**
+- 本課題では執筆時点の最新メジャーバージョンを指定している：
+
+| Action | 指定バージョン |
+|---|---|
+| `actions/checkout` | `@v7` |
+| `aws-actions/configure-aws-credentials` | `@v6` |
+| `aws-actions/amazon-ecr-login` | `@v2` |
+
+- ⚠️ Actionのバージョンは更新が早い。古い記事では `@v3` `@v4` などで書かれていることが多いため、
+  **実装前に各リポジトリのReleasesページで最新メジャーを確認する習慣**をつけること
+- メジャーバージョンが上がると入力パラメータが変わることがあるため、
+  アップグレード時はリリースノートの破壊的変更に目を通すこと
+- 💡 **実務でのセキュリティ強化**：`@v6` のようなタグ指定は「タグが差し替えられると別のコードが動く」
+  リスクがある。厳格な環境ではコミットSHAで固定する
+  （例：`uses: actions/checkout@8f4b7f8...  # v7.0.1`）。Dependabotと組み合わせると更新も自動化できる
 
 **permissions の `id-token: write` を忘れるとどうなるか**
 - このパーミッションがないと、GitHub ActionsはOIDCトークンを発行できない

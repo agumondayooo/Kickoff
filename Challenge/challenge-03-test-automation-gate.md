@@ -103,7 +103,7 @@ version: 0.2
 phases:
   install:
     runtime-versions:
-      python: 3.12
+      python: 3.13
     commands:
       - pip install -r requirements.txt
       - pip install pytest pytest-html
@@ -162,6 +162,13 @@ artifacts:
 - Dockerイメージのビルドより前にテストを実行することで、不要なビルド時間・ECRへのプッシュを節約できる
 - 「早く失敗する（Fail Fast）」という考え方はCI/CD設計の基本原則
 
+**ランタイムバージョンは必ず明示する**
+- `runtime-versions` を書かないと、CodeBuildはそのイメージのデフォルト版を使う
+- デフォルト版は、旧バージョンがEOL（サポート終了）を迎えると**予告なく変わる**
+- 「コードを変えていないのにビルドが壊れた」を防ぐため、AWS公式もバージョンの明示を推奨している
+- Amazon Linux 2023 standard:5.0 / 6.0 では Python 3.9〜3.14 が利用可能
+  （本課題では安定版の 3.13 を指定。3.12 でも動作するが、より新しい版が出ている点は認識しておくこと）
+
 **CodeBuildのテストレポート機能**
 - `reports` セクションでJUnit XML形式のテスト結果を指定すると、
   CodeBuildコンソールの「テストレポート」タブでグラフィカルに結果を確認できる
@@ -184,5 +191,5 @@ artifacts:
 
 ## 次の課題へ
 
-課題④では、ローリング更新からBlue/Greenデプロイ方式に切り替えます。
+課題④では、ローリング更新からECSネイティブのBlue/Greenデプロイ方式に切り替えます。
 新旧の環境を並行稼働させることで、よりリスクの低いデプロイ手法を学びます。

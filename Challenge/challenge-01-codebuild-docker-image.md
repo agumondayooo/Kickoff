@@ -11,8 +11,8 @@ CI/CDパイプラインの「ビルド」工程の土台となる課題です。
 | 項目 | 内容 |
 |---|---|
 | リージョン | アジアパシフィック（東京）ap-northeast-1 |
-| ソースリポジトリ | GitHub（CodeStar Connections 経由で接続） |
-| ビルド環境 | CodeBuild マネージド環境（Amazon Linux 2、Dockerサポートを有効化） |
+| ソースリポジトリ | GitHub（AWS CodeConnections 経由で接続） |
+| ビルド環境 | CodeBuild マネージド環境（Amazon Linux 2023、Dockerサポートを有効化） |
 | コンテンツ | Nginxベースのシンプルな `Dockerfile` をリポジトリに含める |
 | buildspec.yml | リポジトリのルートに配置する |
 | ECRリポジトリ | 新規作成する |
@@ -29,7 +29,7 @@ CI/CDパイプラインの「ビルド」工程の土台となる課題です。
         │
         │ git push
         ▼
-[CodeStar Connections]
+[AWS CodeConnections]
    （GitHubとAWSの認証連携）
         │
         ▼
@@ -90,7 +90,7 @@ phases:
 ## 提出物
 
 - CodeBuildプロジェクトの「環境」設定画面のスクリーンショット（Dockerサポートが有効な状態）
-- CodeStar Connectionsの接続状態のスクリーンショット（GitHubと連携済み）
+- CodeConnectionsの接続状態のスクリーンショット（GitHubと連携済み・ステータスがAvailable）
 - ビルド成功時のビルドログのスクリーンショット
 - ECRリポジトリに2つのタグでイメージが届いていることが確認できるスクリーンショット
 
@@ -101,21 +101,33 @@ phases:
 **CodeBuildでDockerを使うための設定**
 - CodeBuildのデフォルト環境ではDockerコマンドが使えない
 - プロジェクト作成時に「特権付与（Privileged）」を有効にする必要がある
-- これを忘れると `docker build` の実行時にエラーになる
+- これを忘れると `docker build` の実行時に `Cannot connect to the Docker daemon` エラーになる
+- ⚠️ **実務での注意点**：特権モードはコンテナの隔離を緩める設定のため、AWS Security Hubの統制
+  **CodeBuild.5「CodeBuildプロジェクト環境では特権モードを有効にすべきでない」** で検出対象になる。
+  Dockerビルドが必要な場合は例外として許容しつつ、IAM権限の最小化・ビルド環境の固定といった
+  周辺の締め付けとセットで運用するのが基本
 
-**CodeStar Connections とは**
+**AWS CodeConnections とは**
 - GitHubとAWSサービスを安全に連携させるための仕組み
 - 初回接続時にGitHub側で認可（OAuth）が必要
-- 接続作成後はAWSコンソールの「Developer Tools → Settings → Connections」で状態を確認できる
+- 接続作成後はAWSコンソールの「CodeBuild → 設定 → 接続」で状態を確認できる
+  （CodePipelineなど他のDeveloper Toolsサービスの左メニューからも同じ画面に到達できる）
+- 📌 **名称変更に注意**：2024年3月29日に「AWS CodeStar Connections」から
+  「**AWS CodeConnections**」に改称された。古い記事・チュートリアルでは旧名で説明されていることが多い。
+  IAMのサービスプレフィックスも `codestar-connections` から `codeconnections` に変わったが、
+  **旧プレフィックスも引き続き有効**（後方互換のため両方が動く）
 
 **IAMロールに必要な最小権限**
-- `ecr:GetAuthorizationToken`
+- `ecr:GetAuthorizationToken`（リソースは `*` にする必要がある。トークン取得はリポジトリ単位ではないため）
 - `ecr:BatchCheckLayerAvailability`
-- `ecr:PutImage`
 - `ecr:InitiateLayerUpload`
 - `ecr:UploadLayerPart`
 - `ecr:CompleteLayerUpload`
+- `ecr:PutImage`
+- `ecr:BatchGetImage`（既存レイヤーの再利用時に必要。AWS公式の推奨最小セットに含まれる）
 - ⚠️ `AmazonEC2ContainerRegistryFullAccess` のような広い権限ではなく、必要な操作だけを許可するポリシーを自分で作成してみること（実務でのIAM設計の練習）
+- 💡 `docker push` が「レイヤー確認 → アップロード開始 → 分割送信 → 完了通知 → マニフェスト登録」という
+  複数のAPI呼び出しに分解されているため、権限もAPI単位で必要になる
 
 **CODEBUILD_RESOLVED_SOURCE_VERSION とは**
 - CodeBuildが自動で提供する環境変数で、ビルド対象のコミットハッシュ（フルサイズ）が入っている
@@ -127,8 +139,18 @@ phases:
 
 **ビルドキャッシュで高速化（発展）**
 - 同じ依存関係を毎回ダウンロードしているとビルドが遅くなる
-- CodeBuildの「キャッシュ」設定でS3キャッシュを有効にすると、Dockerレイヤーキャッシュを再利用できる場合がある
-- 余裕があれば `cache: paths` の設定にも挑戦してみること
+- CodeBuildのキャッシュには**2種類**あり、用途が異なる点に注意：
+
+| キャッシュ種別 | 設定値 | 用途 |
+|---|---|---|
+| ローカルキャッシュ | `LOCAL_DOCKER_LAYER_CACHE` | **Dockerレイヤーキャッシュ専用**。特権モード有効なLinuxビルドでのみ利用可 |
+| ローカルキャッシュ | `LOCAL_SOURCE_CACHE` | Gitのソース・メタデータをキャッシュ |
+| ローカルキャッシュ | `LOCAL_CUSTOM_CACHE` | buildspecの `cache: paths` で指定した任意ディレクトリ |
+| S3キャッシュ | `S3` | `cache: paths` で指定したディレクトリをS3に保存。ビルド環境をまたいで共有できる |
+
+- ⚠️ **Dockerレイヤーキャッシュは S3キャッシュでは効かない**。`LOCAL_DOCKER_LAYER_CACHE` を使うこと
+- ローカルキャッシュは同じビルドホストが再利用された場合のみヒットするため、必ず効くとは限らない
+- 余裕があれば両方を試し、ビルド時間の差を計測してみること
 
 ---
 

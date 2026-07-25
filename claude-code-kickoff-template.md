@@ -138,7 +138,7 @@
 | ① CodeBuildでDockerイメージ自動ビルド | `challenge-01-codebuild-docker-image.md` |
 | ② CodePipelineでECSへ自動デプロイ | `challenge-02-codepipeline-ecs-deploy.md` |
 | ③ テスト自動化ゲートの追加 | `challenge-03-test-automation-gate.md` |
-| ④ CodeDeploy Blue/Greenデプロイ | `challenge-04-codedeploy-blue-green.md` |
+| ④ ECSネイティブ Blue/Greenデプロイ | `challenge-04-ecs-blue-green.md` |
 | ⑤ CloudWatchアラームによる自動ロールバック | `challenge-05-cloudwatch-auto-rollback.md` |
 | ⑥ GitHub Actions + OIDC認証 | `challenge-06-github-actions-oidc.md` |
 | ⑦ staging/prod多環境パイプライン | `challenge-07-multi-environment-pipeline.md` |
