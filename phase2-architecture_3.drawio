@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.5">
+  <diagram name="Phase2-AgentCore-CodeCommit" id="phase2diagram">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- VPC container -->
+        <mxCell id="vpc" value="VPC" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontSize=15;fontStyle=1;fontColor=#3B7DD8;strokeColor=#3B7DD8;fillColor=none;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="600" height="480" as="geometry" />
+        </mxCell>
+
+        <!-- Private subnet container -->
+        <mxCell id="privsub" value="Private subnet" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F7D6E;strokeColor=#2AA793;fillColor=#E8F5F2;" vertex="1" parent="1">
+          <mxGeometry x="64" y="88" width="336" height="330" as="geometry" />
+        </mxCell>
+
+        <!-- AgentCore Runtime -->
+        <mxCell id="runtime" value="AgentCore Runtime&#10;git-remote-codecommit" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#5B3FB0;strokeColor=#7B5BD6;fillColor=#EFE9FB;" vertex="1" parent="1">
+          <mxGeometry x="84" y="126" width="296" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Interface endpoint -->
+        <mxCell id="endpoint" value="Interface endpoint（ENI）&#10;git-codecommit / codecommit&#10;プライベートDNS有効" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#C24F36;strokeColor=#E07A5F;fillColor=#FDECEA;" vertex="1" parent="1">
+          <mxGeometry x="84" y="232" width="296" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- sts/logs endpoint -->
+        <mxCell id="stslogs" value="Interface endpoint&#10;sts / logs" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fontColor=#C24F36;strokeColor=#E07A5F;fillColor=#FDECEA;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="84" y="338" width="296" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Public subnet container -->
+        <mxCell id="pubsub" value="Public subnet" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#5B6470;strokeColor=#9AA3AF;fillColor=#F2F3F5;" vertex="1" parent="1">
+          <mxGeometry x="420" y="88" width="200" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- NAT -->
+        <mxCell id="nat" value="NATゲートウェイ&#10;送信のみ" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#5B6470;strokeColor=#9AA3AF;fillColor=#F2F3F5;" vertex="1" parent="1">
+          <mxGeometry x="440" y="126" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- IGW -->
+        <mxCell id="igw" value="Internet gateway" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#5B6470;strokeColor=#9AA3AF;fillColor=#F2F3F5;" vertex="1" parent="1">
+          <mxGeometry x="440" y="240" width="160" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- CodeCommit -->
+        <mxCell id="codecommit" value="AWS CodeCommit&#10;Java + Markdown 設計書" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#5B3FB0;strokeColor=#7B5BD6;fillColor=#EFE9FB;" vertex="1" parent="1">
+          <mxGeometry x="64" y="450" width="336" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ECR Public -->
+        <mxCell id="ecr" value="public.ecr.aws&#10;コンテナイメージ" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fontStyle=1;fontColor=#5B6470;strokeColor=#9AA3AF;fillColor=#F2F3F5;" vertex="1" parent="1">
+          <mxGeometry x="440" y="450" width="160" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="e1" value="HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#5B6470;strokeColor=#5B6470;endArrow=block;" edge="1" parent="1" source="runtime" target="endpoint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="AWS PrivateLink" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#5B6470;strokeColor=#5B6470;endArrow=block;" edge="1" parent="1" source="endpoint" target="codecommit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6470;endArrow=block;" edge="1" parent="1" source="nat" target="igw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="イメージPull" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;fontColor=#5B6470;strokeColor=#5B6470;endArrow=block;" edge="1" parent="1" source="igw" target="ecr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
